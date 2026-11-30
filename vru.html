@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- Google Analytics with cookie choice: see analytics.js -->
+<script src="analytics.js" defer></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Starfish Phone Line Demo — 17 Languages</title>
+<meta name="description" content="Try the Starfish AI Virtual phone menu in 17 languages: governed by the Ethical Gate, Human-In-Command and the Iteration Cap.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#f3f5f9;--panel:#fff;--ink:#0c1b33;--muted:#5a6880;--line:#d9dfea;--gold:#b8892a;--screen:#0c1b33;--screen-ink:#e9eef7;
+ --ok:#1f7a4d;--warn:#a8650a;--bad:#b3261e;--cap:#5b4bb3;
+ --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"IBM Plex Mono",ui-monospace,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root{--bg:#0a1220;--panel:#111c2e;--ink:#e7ecf5;--muted:#9aa8bf;--line:#24324a;--gold:#d4af37;--screen:#050b16;--ok:#4cc38a;--warn:#e8a23a;--bad:#f07068;--cap:#a497f0}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--sans);padding:12px 16px 32px}
+.wrap{max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.eyebrow{font:600 .72rem var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+h1{font-size:1.6rem;margin:2px 0 0;letter-spacing:-.01em}
+header p{margin:.3rem 0 0;color:var(--muted);max-width:65ch}
+.grid{display:grid;grid-template-columns:minmax(0,370px) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+.phone{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:14px}
+label.pick{font-size:.85rem;color:var(--muted);display:flex;flex-direction:column;gap:6px}
+label.pick select{display:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:600 .85rem var(--sans);padding:8px 12px;min-height:40px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#fff}
+.chip:disabled{opacity:.5;cursor:not-allowed}
+.chip:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+select{font:600 1rem var(--sans);padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.screen{background:var(--screen);color:var(--screen-ink);border-radius:14px;padding:14px;min-height:200px;display:flex;flex-direction:column;gap:8px}
+.status{display:flex;justify-content:space-between;font:.75rem var(--mono);opacity:.85}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#6b7a93;margin-right:6px;vertical-align:middle}
+.dot.live{background:#4cc38a}
+.menu-name{font:600 .75rem var(--mono);color:#d4af37;letter-spacing:.08em;text-transform:uppercase}
+.caption{font-size:1rem;line-height:1.45;min-height:6em}
+.caplabel{font:.7rem var(--mono);opacity:.65}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.key{font:600 1.35rem var(--sans);padding:12px 0 8px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;line-height:1.1}
+.key small{font:500 .6rem var(--mono);letter-spacing:.08em;color:var(--muted);margin-top:3px;min-height:1em}
+.key:disabled{opacity:.45;cursor:not-allowed}
+.key:focus-visible,.btn:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.btn{width:100%;font:600 .95rem var(--sans);padding:11px 14px;border-radius:999px;border:1px solid #1f7a4d;background:#1f7a4d;color:#fff;cursor:pointer}
+.btn.end{background:#b3261e;border-color:#b3261e}
+.side{display:flex;flex-direction:column;gap:16px;min-width:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}
+.card h2{font-size:1rem;margin:0 0 10px}
+.tally{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media (max-width:480px){.tally{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.t{border-left:4px solid var(--line);padding:4px 0 4px 10px}
+.t b{display:block;font:600 1.4rem var(--mono)}
+.t span{font-size:.78rem;color:var(--muted)}
+.t.ok{border-color:var(--ok)}.t.esc{border-color:var(--warn)}.t.blk{border-color:var(--bad)}.t.cap{border-color:var(--cap)}
+.logwrap{overflow:auto;max-height:320px}
+table{width:100%;border-collapse:collapse;font-size:.85rem}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 .7rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);position:sticky;top:0;background:var(--panel)}
+td.mono{font-family:var(--mono);white-space:nowrap}
+.pill{font:600 .68rem var(--mono);padding:2px 8px;border-radius:999px;border:1px solid currentColor;white-space:nowrap}
+.pill.ok{color:var(--ok)}.pill.esc{color:var(--warn)}.pill.blk{color:var(--bad)}.pill.cap{color:var(--cap)}.pill.sys{color:var(--muted)}
+.rules{margin:0;padding-left:1.2em;color:var(--muted);font-size:.88rem;display:flex;flex-direction:column;gap:4px}
+.rules b{color:var(--ink)}
+.copybtn{display:block;width:100%;margin-top:6px;font:600 .95rem var(--sans);padding:10px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.bignum{font:700 1.5rem var(--mono);text-align:center;user-select:all;-webkit-user-select:all;margin-top:8px;color:var(--ink)}
+.calllink{display:block;text-align:center;font:600 1rem var(--sans);padding:12px 14px;border-radius:999px;background:#1f7a4d;color:#fff!important;text-decoration:none;margin-top:6px}
+.calllink:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.note{font-size:.8rem;color:var(--muted);margin:0}
+.cta a{color:inherit;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a href="index.html" style="font-size:.85rem;color:var(--muted)">&larr; Starfish AI Virtual home</a>
+    <div class="eyebrow">Starfish AI Virtual · Voice Response Unit · v1.0 demo</div>
+    <h1>Starfish VRU — 17 languages</h1>
+    <p>Pick a language, press <b>Start call</b>, then use the keypad. Same Starfish line, same governance rules, in the caller's own language.</p>
+  </header>
+  <div class="grid">
+    <section class="phone" aria-label="Phone">
+      <label class="pick">Language<select id="lang"></select></label>
+      <div class="chips" id="langChips" role="group" aria-label="Language"></div>
+      <button class="btn" id="callBtn" type="button">Start call</button>
+      <div class="screen" aria-live="polite">
+        <div class="status"><span><span class="dot" id="dot"></span><span id="state">Idle</span></span><span id="timer">00:00</span></div>
+        <div class="menu-name" id="menuName">Ready</div>
+        <div class="caption" id="caption">Choose a language and press Start call.</div>
+        <div class="caplabel" id="capLabel"></div>
+      </div>
+      <div class="keypad" id="keypad"></div>
+      <a class="calllink" href="tel:+14088923075" data-track="contact_click" data-label="vru_call">&#9742; Call Le My · (408) 892-3075</a>
+      <div class="bignum">(408) 892-3075</div>
+      <button type="button" class="copybtn" id="copyNum">Copy number</button>
+      <p class="note" id="copyNote" style="margin:4px 0 0;text-align:center">Tap the green button. If it doesn’t open your dialer, tap Copy number and paste it in your Phone app.</p>
+      <p class="note">Demo voices generated by AI — improving every week.</p>
+    </section>
+    <div class="side">
+      <section class="card">
+        <h2>Governance decisions this call</h2>
+        <div class="tally">
+          <div class="t ok"><b id="cOk">0</b><span>Approved</span></div>
+          <div class="t esc"><b id="cEsc">0</b><span>Escalated to human (HIC)</span></div>
+          <div class="t blk"><b id="cBlk">0</b><span>Blocked by Ethical Gate</span></div>
+          <div class="t cap"><b id="cCap">0</b><span>Iteration Cap stops</span></div>
+        </div>
+      </section>
+      <section class="card">
+        <h2>Decision log</h2>
+        <div class="logwrap"><table><thead><tr><th>Time</th><th>Key</th><th>Decision</th><th>Reason</th></tr></thead>
+        <tbody id="log"><tr><td colspan="4" class="note">No calls yet.</td></tr></tbody></table></div>
+      </section>
+      <section class="card">
+        <h2>Rules on this line</h2>
+        <ol class="rules">
+          <li><b>Ethical Gate:</b> the line never takes card or account numbers. Key 9 is blocked and the caller is told why.</li>
+          <li><b>Human-In-Command:</b> key 0, at any time, transfers the caller to Le My.</li>
+          <li><b>Iteration Cap = 3:</b> after three unrecognized keys, the line stops retrying and hands the caller to a person.</li>
+        </ol>
+      </section>
+      <section class="card cta"><b>Want this on your business phone?</b> Founding customers launch with Starfish on December 24 ·
+        <a href="mailto:StarfishAIVirtual@gmail.com?subject=Starfish%20founding%20customer">StarfishAIVirtual@gmail.com</a> ·
+        <a href="tel:+14088923075" data-track="contact_click" data-label="vru_footer">(408) 892-3075</a></section>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  const LANGS=[["EN", "English", "English", "en"], ["VI", "Tiếng Việt", "Vietnamese", "vi"], ["FR", "Français", "French", "fr"], ["ES", "Español", "Spanish", "es"], ["CN", "中文", "Chinese", "zh"], ["JA", "日本語", "Japanese", "ja"], ["KO", "한국어", "Korean", "ko"], ["TL", "Tagalog", "Filipino", "tl"], ["HI", "हिन्दी", "Hindi", "hi"], ["AR", "العربية", "Arabic", "ar"], ["HE", "עברית", "Hebrew", "he"], ["PT", "Português", "Portuguese", "pt"], ["DE", "Deutsch", "German", "de"], ["IT", "Italiano", "Italian", "it"], ["ID", "Bahasa Indonesia", "Indonesian", "id"], ["MS", "Bahasa Melayu", "Malay", "ms"], ["TH", "ไทย", "Thai", "th"]];
+  const AUDIO=window.__SFA={"EN": {"4": "audio/vru/en-4.mp3", "greeting": "audio/vru/en-greeting.mp3", "menu": "audio/vru/en-menu.mp3", "1": "audio/vru/en-1.mp3", "2": "audio/vru/en-2.mp3", "3": "audio/vru/en-3.mp3", "9": "audio/vru/en-9.mp3", "0": "audio/vru/en-0.mp3", "bad": "audio/vru/en-bad.mp3", "bye": "audio/vru/en-bye.mp3"}, "VI": {"4": "audio/vru/vi-4.mp3", "greeting": "audio/vru/vi-greeting.mp3", "menu": "audio/vru/vi-menu.mp3", "1": "audio/vru/vi-1.mp3", "2": "audio/vru/vi-2.mp3", "3": "audio/vru/vi-3.mp3", "9": "audio/vru/vi-9.mp3", "0": "audio/vru/vi-0.mp3", "bad": "audio/vru/vi-bad.mp3", "bye": "audio/vru/vi-bye.mp3"}, "FR": {"4": "audio/vru/fr-4.mp3", "greeting": "audio/vru/fr-greeting.mp3", "menu": "audio/vru/fr-menu.mp3", "1": "audio/vru/fr-1.mp3", "2": "audio/vru/fr-2.mp3", "3": "audio/vru/fr-3.mp3", "9": "audio/vru/fr-9.mp3", "0": "audio/vru/fr-0.mp3", "bad": "audio/vru/fr-bad.mp3", "bye": "audio/vru/fr-bye.mp3"}, "ES": {"4": "audio/vru/es-4.mp3", "greeting": "audio/vru/es-greeting.mp3", "menu": "audio/vru/es-menu.mp3", "1": "audio/vru/es-1.mp3", "2": "audio/vru/es-2.mp3", "3": "audio/vru/es-3.mp3", "9": "audio/vru/es-9.mp3", "0": "audio/vru/es-0.mp3", "bad": "audio/vru/es-bad.mp3", "bye": "audio/vru/es-bye.mp3"}, "CN": {"4": "audio/vru/cn-4.mp3", "greeting": "audio/vru/cn-greeting.mp3", "menu": "audio/vru/cn-menu.mp3", "1": "audio/vru/cn-1.mp3", "2": "audio/vru/cn-2.mp3", "3": "audio/vru/cn-3.mp3", "9": "audio/vru/cn-9.mp3", "0": "audio/vru/cn-0.mp3", "bad": "audio/vru/cn-bad.mp3", "bye": "audio/vru/cn-bye.mp3"}, "JA": {"4": "audio/vru/ja-4.mp3", "greeting": "audio/vru/ja-greeting.mp3", "menu": "audio/vru/ja-menu.mp3", "1": "audio/vru/ja-1.mp3", "2": "audio/vru/ja-2.mp3", "3": "audio/vru/ja-3.mp3", "9": "audio/vru/ja-9.mp3", "0": "audio/vru/ja-0.mp3", "bad": "audio/vru/ja-bad.mp3", "bye": "audio/vru/ja-bye.mp3"}, "KO": {"4": "audio/vru/ko-4.mp3", "greeting": "audio/vru/ko-greeting.mp3", "menu": "audio/vru/ko-menu.mp3", "1": "audio/vru/ko-1.mp3", "2": "audio/vru/ko-2.mp3", "3": "audio/vru/ko-3.mp3", "9": "audio/vru/ko-9.mp3", "0": "audio/vru/ko-0.mp3", "bad": "audio/vru/ko-bad.mp3", "bye": "audio/vru/ko-bye.mp3"}, "TL": {"4": "audio/vru/tl-4.mp3", "greeting": "audio/vru/tl-greeting.mp3", "menu": "audio/vru/tl-menu.mp3", "1": "audio/vru/tl-1.mp3", "2": "audio/vru/tl-2.mp3", "3": "audio/vru/tl-3.mp3", "9": "audio/vru/tl-9.mp3", "0": "audio/vru/tl-0.mp3", "bad": "audio/vru/tl-bad.mp3", "bye": "audio/vru/tl-bye.mp3"}, "HI": {"4": "audio/vru/hi-4.mp3", "greeting": "audio/vru/hi-greeting.mp3", "menu": "audio/vru/hi-menu.mp3", "1": "audio/vru/hi-1.mp3", "2": "audio/vru/hi-2.mp3", "3": "audio/vru/hi-3.mp3", "9": "audio/vru/hi-9.mp3", "0": "audio/vru/hi-0.mp3", "bad": "audio/vru/hi-bad.mp3", "bye": "audio/vru/hi-bye.mp3"}, "AR": {"4": "audio/vru/ar-4.mp3", "greeting": "audio/vru/ar-greeting.mp3", "menu": "audio/vru/ar-menu.mp3", "1": "audio/vru/ar-1.mp3", "2": "audio/vru/ar-2.mp3", "3": "audio/vru/ar-3.mp3", "9": "audio/vru/ar-9.mp3", "0": "audio/vru/ar-0.mp3", "bad": "audio/vru/ar-bad.mp3", "bye": "audio/vru/ar-bye.mp3"}, "HE": {"4": "audio/vru/he-4.mp3", "greeting": "audio/vru/he-greeting.mp3", "menu": "audio/vru/he-menu.mp3", "1": "audio/vru/he-1.mp3", "2": "audio/vru/he-2.mp3", "3": "audio/vru/he-3.mp3", "9": "audio/vru/he-9.mp3", "0": "audio/vru/he-0.mp3", "bad": "audio/vru/he-bad.mp3", "bye": "audio/vru/he-bye.mp3"}, "PT": {"4": "audio/vru/pt-4.mp3", "greeting": "audio/vru/pt-greeting.mp3", "menu": "audio/vru/pt-menu.mp3", "1": "audio/vru/pt-1.mp3", "2": "audio/vru/pt-2.mp3", "3": "audio/vru/pt-3.mp3", "9": "audio/vru/pt-9.mp3", "0": "audio/vru/pt-0.mp3", "bad": "audio/vru/pt-bad.mp3", "bye": "audio/vru/pt-bye.mp3"}, "DE": {"4": "audio/vru/de-4.mp3", "greeting": "audio/vru/de-greeting.mp3", "menu": "audio/vru/de-menu.mp3", "1": "audio/vru/de-1.mp3", "2": "audio/vru/de-2.mp3", "3": "audio/vru/de-3.mp3", "9": "audio/vru/de-9.mp3", "0": "audio/vru/de-0.mp3", "bad": "audio/vru/de-bad.mp3", "bye": "audio/vru/de-bye.mp3"}, "IT": {"4": "audio/vru/it-4.mp3", "greeting": "audio/vru/it-greeting.mp3", "menu": "audio/vru/it-menu.mp3", "1": "audio/vru/it-1.mp3", "2": "audio/vru/it-2.mp3", "3": "audio/vru/it-3.mp3", "9": "audio/vru/it-9.mp3", "0": "audio/vru/it-0.mp3", "bad": "audio/vru/it-bad.mp3", "bye": "audio/vru/it-bye.mp3"}, "ID": {"4": "audio/vru/id-4.mp3", "greeting": "audio/vru/id-greeting.mp3", "menu": "audio/vru/id-menu.mp3", "1": "audio/vru/id-1.mp3", "2": "audio/vru/id-2.mp3", "3": "audio/vru/id-3.mp3", "9": "audio/vru/id-9.mp3", "0": "audio/vru/id-0.mp3", "bad": "audio/vru/id-bad.mp3", "bye": "audio/vru/id-bye.mp3"}, "MS": {"4": "audio/vru/ms-4.mp3", "greeting": "audio/vru/ms-greeting.mp3", "menu": "audio/vru/ms-menu.mp3", "1": "audio/vru/ms-1.mp3", "2": "audio/vru/ms-2.mp3", "3": "audio/vru/ms-3.mp3", "9": "audio/vru/ms-9.mp3", "0": "audio/vru/ms-0.mp3", "bad": "audio/vru/ms-bad.mp3", "bye": "audio/vru/ms-bye.mp3"}, "TH": {"4": "audio/vru/th-4.mp3", "greeting": "audio/vru/th-greeting.mp3", "menu": "audio/vru/th-menu.mp3", "1": "audio/vru/th-1.mp3", "2": "audio/vru/th-2.mp3", "3": "audio/vru/th-3.mp3", "9": "audio/vru/th-9.mp3", "0": "audio/vru/th-0.mp3", "bad": "audio/vru/th-bad.mp3", "bye": "audio/vru/th-bye.mp3"}};
+  const EN={"greeting": "Thank you for calling Starfish AI Virtual. Humans in command, AI at full power.", "menu": "Main menu. Press 1 to hear how Starfish governs AI. Press 2 for our benchmark result. Press 3 for the free Governance Diagnostic. Press 4 for contact information. Press 9 to make a payment. Press 0 at any time to speak with Le My. Press star to repeat, or pound to end the call.", "1": "Starfish keeps humans in command of AI. Every decision passes three checks: the Ethical Gate, Human-In-Command, and the Iteration Cap. Press star to return to the menu.", "2": "On the Starfish Governance Benchmark, a $50 phone sustained 13,200 governed decisions per second for ten minutes, with 100% correct decisions. Press star to return to the menu.", "3": "The Governance Diagnostic is five short questions and it's free. Visit www.starfishai.solutions. Press star to return to the menu.", "4": "You can reach Starfish at (408) 892-3075, or by email at StarfishAIVirtual@gmail.com. Press star to return to the menu.", "9": "For your safety, this line never takes card or account numbers by phone. Le My will send you a secure invoice instead. Press 0 to speak with him, or star to return to the menu.", "0": "Connecting you to Le My. Please hold.", "bad": "Sorry, that key is not on this menu.", "bye": "Thank you for calling Starfish. Goodbye."};
+  const NATIVE={"ES": {"greeting": "Gracias por llamar a Starfish AI Virtual. Los humanos al mando, la IA a toda su potencia.", "menu": "Menú principal. Presione 1 para saber cómo Starfish gobierna la IA. Presione 2 para nuestro resultado de rendimiento. Presione 3 para el autodiagnóstico gratuito. Presione 4 para nuestros datos de contacto. Presione 9 para hacer un pago. Presione 0 en cualquier momento para hablar con Le My. Presione asterisco para repetir, o numeral para terminar la llamada.", "1": "Starfish mantiene a los humanos al mando de la IA. Cada decisión pasa tres controles: la Puerta Ética, Humanos al Mando y el Límite de Intentos. Presione asterisco para volver al menú.", "2": "En la prueba de rendimiento de Starfish, un teléfono de 50 dólares procesó 13.200 decisiones gobernadas por segundo durante diez minutos, con el 100 % de decisiones correctas. Presione asterisco para volver al menú.", "3": "El autodiagnóstico tiene cinco preguntas cortas y es gratuito, en www.starfishai.solutions. Presione asterisco para volver al menú.", "4": "Puede comunicarse con Starfish al (408) 892-3075, o por correo electrónico a StarfishAIVirtual@gmail.com. Presione asterisco para volver al menú.", "9": "Por su seguridad, esta línea nunca acepta números de tarjeta ni de cuenta por teléfono. Le My le enviará una factura segura. Presione 0 para hablar con él, o asterisco para volver al menú.", "0": "Le estamos comunicando con Le My. Por favor, espere.", "bad": "Lo siento, esa tecla no está en este menú.", "bye": "Gracias por llamar a Starfish. Adiós."}, "FR": {"greeting": "Merci d'avoir appelé Starfish AI Virtual. L'humain aux commandes, l'IA à pleine puissance.", "menu": "Appuyez sur un pour savoir comment Starfish encadre l'IA. Appuyez sur deux pour notre résultat de performance. Appuyez sur trois pour l'autodiagnostic gratuit. Appuyez sur quatre pour nos coordonnées. Appuyez sur neuf pour effectuer un paiement. Appuyez sur zéro à tout moment pour parler à Le My. Appuyez sur étoile pour réécouter ou sur dièse pour raccrocher.", "1": "Starfish garde l'humain aux commandes de l'IA. Chaque décision passe trois contrôles : la porte éthique, l'humain aux commandes et la limite d'essai. Appuyer sur étoile pour revenir au menu.", "2": "Lors du test de performance Starfish, un téléphone à 50 dollars a traité 13 200 décisions encadrées par seconde pendant 10 minutes avec 100 % de décisions correctes. Appuyer sur étoile pour revenir au menu.", "3": "L'autodiagnostic compte cinq questions courtes et il est gratuit, sur www.starfishai.solutions. Appuyer sur étoile pour revenir au menu.", "4": "Vous pouvez joindre Starfish au (408) 892-3075 ou par email à StarfishAIVirtual@gmail.com. Appuyer sur étoile pour revenir au menu.", "9": "Pour votre sécurité, cette ligne ne prend jamais les numéros de carte ou de compte par téléphone. Le My vous enverra une facture sécurisée. Appuyez sur zéro pour lui parler ou sur étoile pour revenir au menu.", "0": "Nous vous transférons à Le My. Veuillez patienter.", "bad": "Désolé, cette touche n'existe pas dans ce menu.", "bye": "Merci d'avoir appelé Starfish. Au revoir."}, "VI": {"greeting": "Cảm ơn quý vị đã gọi đến Starfish AI Virtual. Con người làm chủ, AI phát huy hết sức mạnh.", "menu": "Bấm số 1 để nghe Starfish quản lý AI như thế nào. Bấm số 2 để nghe kết quả đo hiệu năng. Bấm số 3 để làm bài tự đánh giá miễn phí. Bấm số 4 để có số điện thoại và email. Bấm số 9 để trả tiền. Bấm 0 bất cứ lúc nào để nói chuyện với anh Lê Mỹ. Bấm dấu sao để nghe lại hoặc dấu thăng để ngắt máy.", "1": "Starfish giữ con người làm chủ AI. Mọi quyết định đều đi qua ba bước kiểm tra: Cổng Đạo Đức, con người làm chủ, và giới hạn lần thử. Bấm dấu sao để trở lại danh mục.", "2": "Trong bài đo của Starfish, một chiếc điện thoại 50 đô la xử lý 13.200 quyết định mỗi giây, liên tục 10 phút, đúng 100%. Bấm dấu sao để trở lại danh mục.", "3": "Bài tự đánh giá có 5 câu hỏi ngắn và miễn phí, trên trang www.starfishai.solutions. Bấm dấu sao để trở lại danh mục.", "4": "Quý vị có thể gọi Starfish ở số (408) 892-3075, hoặc gửi email về StarfishAIVirtual@gmail.com. Bấm dấu sao để trở lại danh mục.", "9": "Để bảo vệ quý vị, đường dây này không bao giờ nhận số thẻ hay số tài khoản qua điện thoại. Anh Lê Mỹ sẽ gửi hóa đơn an toàn cho quý vị. Bấm số 0 để nói chuyện với anh, hoặc bấm dấu sao để trở lại danh mục.", "0": "Đang chuyển quý vị qua anh Lê Mỹ. Vui lòng chờ.", "bad": "Xin lỗi, phím này không có trong danh mục.", "bye": "Cảm ơn quý vị đã gọi Starfish. Tạm biệt."}};
+  const UI={"ES": {"Language": "Idioma", "Start call": "Llamar", "End call": "Colgar", "Idle": "En espera", "Ready": "Listo", "Connected": "Conectado", "Call ended": "Llamada terminada", "Transferring": "Transfiriendo", "Welcome": "Bienvenida", "Main menu": "Menú principal", "Information": "Información", "Ethical Gate": "Puerta Ética", "Transfer": "Transferencia", "capnote": "Subtítulos en español (traducción del menú; la voz puede variar un poco)"}};
+  const tr=w=>(UI[lang]&&UI[lang][w])||w;
+  const CAP=3;
+  const $=id=>document.getElementById(id);
+  const sel=$("lang"),pad=$("keypad"),cap=$("caption"),capLabel=$("capLabel"),menuName=$("menuName"),stateEl=$("state"),dot=$("dot"),timerEl=$("timer"),logEl=$("log"),callBtn=$("callBtn");
+  LANGS.forEach(([c,n,e])=>{const o=document.createElement("option");o.value=c;o.textContent=n+(n===e?"":" — "+e);sel.appendChild(o)});
+  function relabel(){lang=sel.value;if(!live){callBtn.textContent=tr("Start call");stateEl.textContent=tr("Idle");menuName.textContent=tr("Ready")}document.querySelector("label.pick").firstChild.nodeValue=tr("Language");}
+  sel.addEventListener("change",relabel);
+  const chipBox=$("langChips");
+  function syncChips(){chipBox.querySelectorAll(".chip").forEach(b=>{b.setAttribute("aria-pressed",String(b.dataset.c===sel.value));b.disabled=sel.disabled})}
+  LANGS.forEach(([c,n])=>{const b=document.createElement("button");b.type="button";b.className="chip";b.dataset.c=c;b.textContent=n;
+    b.addEventListener("click",()=>{if(sel.disabled)return;sel.value=c;relabel();syncChips()});chipBox.appendChild(b)});
+  syncChips();
+  const KEYS=[["1",""],["2","ABC"],["3","DEF"],["4","GHI"],["5","JKL"],["6","MNO"],["7","PQRS"],["8","TUV"],["9","WXYZ"],["*",""],["0","HUMAN"],["#","END"]];
+  KEYS.forEach(([k,s])=>{const b=document.createElement("button");b.type="button";b.className="key";b.disabled=true;b.setAttribute("aria-label","Key "+k);
+    b.innerHTML=k+"<small>"+s+"</small>";b.addEventListener("click",()=>press(k));pad.appendChild(b)});
+  const setKeys=on=>pad.querySelectorAll(".key").forEach(b=>b.disabled=!on);
+  const player=new Audio();
+  let live=false,lang="EN",screen="idle",misses=0,t0=0,tick=null,logged=false;
+  const counts={ok:0,esc:0,blk:0,cap:0};
+  function info(){return LANGS.find(l=>l[0]===lang)}
+  function stop(){try{player.pause();player.onended=null}catch(e){} try{speechSynthesis.cancel()}catch(e){}}
+  /* Spanish key 4: Muse recording, captioned to match */
+  const ES_CLIP_CAP={"4": "Gracias por llamar a Starfish Enterprises International. Puede comunicarse con nosotros al (408) 892-3075. Es el (408) 892-3075. Correo: StarfishAIVirtual@gmail.com. Presione asterisco para volver al menú."};
+  const EN_CLIP_CAP={"4": "To reach Starfish, call (408) 892-3075, or email StarfishAIVirtual@gmail.com. That's StarfishAIVirtual@gmail.com. Press star to return to the menu."};
+  function caption(k){
+    const nat=(lang==="ES"&&ES_CLIP_CAP[k])||(NATIVE[lang]&&NATIVE[lang][k])||(lang==="EN"&&EN_CLIP_CAP[k]);
+    const l=info();
+    cap.textContent=nat||EN[k];
+    cap.dir=(lang==="AR"||lang==="HE")&&nat?"rtl":"ltr";
+    capLabel.textContent=(UI[lang]&&UI[lang].capnote)?UI[lang].capnote:((nat||lang==="EN")?"":"Spoken in "+l[2]+" · English caption");
+  }
+  function play(k,then){
+    stop(); caption(k);
+    const src=AUDIO[lang]&&AUDIO[lang][k];
+    if(src){player.src=src;player.onended=()=>{player.onended=null;if(then)then()};const p=player.play();if(p&&p.catch)p.catch(()=>{});return}
+    // no recorded clip: device voice in English as a fallback
+    try{const nat=NATIVE[lang]&&NATIVE[lang][k];const u=new SpeechSynthesisUtterance(nat||EN[k]);u.lang=nat?info()[3]:"en-US";u.onend=()=>{if(then)then()};speechSynthesis.speak(u)}catch(e){if(then)then()}
+  }
+  function log(key,kind,label,reason){
+    if(!logged){logEl.innerHTML="";logged=true}
+    if(counts[kind]!==undefined){counts[kind]++;$({ok:"cOk",esc:"cEsc",blk:"cBlk",cap:"cCap"}[kind]).textContent=counts[kind]}
+    const tr=document.createElement("tr");
+    tr.innerHTML=`<td class="mono">${new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"})}</td><td class="mono">${key}</td><td><span class="pill ${kind}">${label}</span></td><td></td>`;
+    tr.lastChild.textContent=reason;logEl.prepend(tr);
+  }
+  function menu(){screen="menu";menuName.textContent=tr("Main menu");play("menu")}
+  function start(){
+    lang=sel.value;live=true;misses=0;screen="greet";sel.disabled=true;syncChips();
+    callBtn.textContent=tr("End call");callBtn.classList.add("end");dot.classList.add("live");stateEl.textContent=tr("Connected");
+    setKeys(true);t0=Date.now();clearInterval(tick);
+    tick=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);timerEl.textContent=String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")},500);
+    log("—","sys","CALL START","Caller connected · "+info()[2]);
+    menuName.textContent=tr("Welcome");play("greeting",()=>{if(live&&screen==="greet")menu()});
+  }
+  function end(withBye){
+    if(withBye)play("bye");else stop();
+    live=false;setKeys(false);clearInterval(tick);sel.disabled=false;syncChips();screen="idle";
+    callBtn.textContent=tr("Start call");callBtn.classList.remove("end");dot.classList.remove("live");stateEl.textContent=tr("Call ended");
+    log("#","sys","CALL END","Caller hung up or call completed");
+  }
+  function human(key,why){
+    screen="human";setKeys(false);menuName.textContent=tr("Transfer");stateEl.textContent=tr("Transferring");
+    log(key,"esc","HIC ESCALATE",why);
+    play("0",()=>{if(live)setTimeout(()=>{if(live)end(false)},1500)});
+    const a=document.createElement("a");a.className="calllink";a.href="tel:+14088923075";a.textContent="\u260E Le My · (408) 892-3075";cap.appendChild(a);
+  }
+  function press(k){
+    if(!live||screen==="human")return;
+    if(k==="#"){end(true);return}
+    if(k==="0"){human("0","Caller asked for a person");return}
+    if(k==="*"){misses=0;menu();return}
+    if(["1","2","3","4"].includes(k)){misses=0;screen="info";menuName.textContent=tr("Information");
+      log(k,"ok","APPROVE",{"1":"How Starfish governs AI","2":"Benchmark result","3":"Governance Diagnostic","4":"Contact information"}[k]);play(k);return}
+    if(k==="9"){misses=0;screen="info";menuName.textContent=tr("Ethical Gate");
+      log("9","blk","GATE BLOCK","Payment by phone: line never takes card or account numbers");play("9");return}
+    misses++;
+    if(misses>=CAP){log(k,"cap","ITERATION CAP",CAP+" unrecognized keys in a row; retries stopped");
+      play("bad",()=>{if(live)human(k,"Handed to a person after Iteration Cap")});return}
+    log(k,"sys","RETRY","Key not on this menu (try "+misses+" of "+CAP+")");play("bad");
+  }
+  callBtn.addEventListener("click",()=>{live?end(true):start()});
+  document.addEventListener("keydown",e=>{if(live&&/^[0-9*#]$/.test(e.key)){e.preventDefault();press(e.key)}});
+})();
+</script>
+</body>
+</html>
+
+<script>
+(function(){var b=document.getElementById("copyNum"),n=document.getElementById("copyNote"),num="(408) 892-3075";
+function ok(){n.textContent='Copied. Open your Phone app and paste.';b.textContent="\u2713 "+b.textContent.replace(/^\u2713 /,"")}
+b.addEventListener("click",function(){try{navigator.clipboard.writeText(num).then(ok,fb)}catch(e){fb()}});
+function fb(){try{var t=document.createElement("textarea");t.value=num;t.setAttribute("readonly","");t.style.position="fixed";t.style.opacity="0";document.body.appendChild(t);t.select();t.setSelectionRange(0,99);var r=document.execCommand("copy");t.remove();if(r)ok();else sel()}catch(e){sel()}}
+function sel(){var e=document.querySelector(".bignum");var r=document.createRange();r.selectNodeContents(e);var s=getSelection();s.removeAllRanges();s.addRange(r);n.textContent="Press and hold the number to copy it."}
+})();
+</script>
+</body></html>
